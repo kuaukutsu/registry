@@ -1,0 +1,4 @@
+# reference files, not used in images
+php.ini-development
+php.ini-production
+fpm/www.conf.default

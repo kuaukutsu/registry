@@ -1,102 +1,65 @@
 # Container registry
 
-Store and manage Docker and OCI images in the Container registry, 
-which uses the package namespace https://ghcr.io
+Базовые образы PHP (alpine, `cli` и `fpm`) для `linux/amd64` и `linux/arm64`,
+публикуются в GitHub Container registry: `ghcr.io/kuaukutsu/php`.
 
 [![Docker Image CI](https://github.com/kuaukutsu/registry/actions/workflows/docker-image.yml/badge.svg)](https://github.com/kuaukutsu/registry/actions/workflows/docker-image.yml)
 
-Save your personal access token (classic). We recommend saving your token as an environment variable.
+## Структура
 
-```shell
-export CR_PAT=YOUR_TOKEN
+```
+php/Dockerfile      # stages: base -> cli | fpm
+php/cli/php.ini
+php/fpm/php.ini
+php/fpm/www.conf
 ```
 
-Using the CLI for your container type, sign in to the Container registry service at ghcr.io.
+Версия PHP передаётся через `--build-arg PHP_VERSION`, вариант — через `--target cli|fpm`
+(и `--build-arg VARIANT` с тем же значением). Базовый образ — `php:<версия>-<вариант>-alpine`,
+версия alpine не фиксируется и следует за upstream.
+
+## Сборка
+
+Вход в ghcr.io (personal access token, classic):
 
 ```shell
-$ echo $CR_PAT | docker login ghcr.io -u USERNAME --password-stdin
+echo $CR_PAT | docker login ghcr.io -u USERNAME --password-stdin
 ```
 
-## Docs:
-- https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry
+Эмуляция arm64 на linux:
 
-buildx on linux
 ```shell
-docker run --rm --privileged multiarch/qemu-user-static --reset -p yes
+docker run --privileged --rm tonistiigi/binfmt --install all
 ```
 
-## Registry
-
-### Build
-
-Default: php version 8.4
+По умолчанию — PHP 8.4:
 
 ```shell
 make fpm-build
+PHP_VERSION=8.5 make cli-build
 ```
 
-```shell
-PHP_VERSION=8.2 make cli-build
-```
+## CI
 
-## Download
+Сборка 8.3–8.5 при публикации релиза, еженедельно по расписанию и вручную (`workflow_dispatch`).
+Кеш GitHub Actions — отдельный scope на каждый образ (`<версия>-<вариант>`).
+8.1 и 8.2 не входят в CI и собираются только вручную через make.
 
-### PHP 8.1
+## Теги
 
-```shell
-docker pull ghcr.io/kuaukutsu/php:8.1-cli
-```
-
-```shell
-docker pull ghcr.io/kuaukutsu/php:8.1-fpm
-```
-
-### PHP 8.2
-
-```shell
-docker pull ghcr.io/kuaukutsu/php:8.2-cli
-```
-
-```shell
-docker pull ghcr.io/kuaukutsu/php:8.2-fpm
-```
-
-### PHP 8.3
-
-```shell
-docker pull ghcr.io/kuaukutsu/php:8.3-cli
-```
-
-```shell
-docker pull ghcr.io/kuaukutsu/php:8.3-fpm
-```
-
-### PHP 8.4 (.27)
+- `ghcr.io/kuaukutsu/php:<major.minor>-<cli|fpm>` — обновляемый, например `8.4-fpm`;
+- `ghcr.io/kuaukutsu/php:<major.minor.patch>-<cli|fpm>` — для фиксации версии, например `8.4.16-fpm` (только из CI).
 
 ```shell
 docker pull ghcr.io/kuaukutsu/php:8.4-cli
-```
-
-```shell
 docker pull ghcr.io/kuaukutsu/php:8.4-fpm
 ```
 
-### PHP 8.5 (.12)
+## PIE
 
-```shell
-docker pull ghcr.io/kuaukutsu/php:8.5-cli
-```
-
-```shell
-docker pull ghcr.io/kuaukutsu/php:8.5-fpm
-```
-
-## Settings
-
-### pie install
+В образах есть [PIE](https://github.com/php/pie) — установка расширений в наследуемых образах:
 
 ```Dockerfile
-# pie
 RUN <<EOF
     set -eux;
     apk add --no-cache --virtual .pie-build-deps \
@@ -108,6 +71,6 @@ RUN <<EOF
 EOF
 ```
 
-## update
+## Документация
 
-- 2026/11/09
+- https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry
