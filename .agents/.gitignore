@@ -1,0 +1,6 @@
+*
+!.gitignore
+!agent.mk
+!backup.sh
+!restore.sh
+!secrets.enc.env

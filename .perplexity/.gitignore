@@ -1,0 +1,6 @@
+*
+!.gitignore
+!AGENTS.md
+!Dockerfile
+!Makefile
+!herdr.mk
