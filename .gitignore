@@ -2,6 +2,9 @@
 .idea
 .zed
 
+# Mac DS_Store Files
+.DS_Store
+
 # netbeans project files
 nbproject
 
@@ -13,6 +16,5 @@ nbproject
 # windows thumbnail cache
 Thumbs.db
 
-# Mac DS_Store Files
-.DS_Store
-
+# local lock
+skills-lock.json
